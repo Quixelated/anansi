@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0f1219">
+  <title>luum · anansi project tracker</title>
+  <link rel="icon" href="/silkloom-logo.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/silkloom.css">
+  <script src="/silkloom.js" defer></script>
+</head>
+<body class="sl-body">
+  <div class="sl-shell">
+    <!-- Top Brand & Workspace Status Header -->
+    <header class="sl-topbar">
+      <div class="sl-brand-group">
+        <a href="/" class="button button-subtle sl-back-link" title="Return to anansi Media Library">
+          ← <span>anansi Library</span>
+        </a>
+        <div class="sl-brand">
+          <div class="sl-logo-box" aria-hidden="true">
+            <img src="/silkloom-logo.svg" alt="" width="38" height="38">
+          </div>
+          <div>
+            <div class="sl-brand-title-row">
+              <span class="sl-wordmark">luum</span>
+              <span class="sl-version-chip" id="slVersionChip">v22.11.0</span>
+            </div>
+            <div class="sl-tagline">anansi work &amp; change weaver · local json ledger</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sl-gitless-bar" aria-live="polite">
+        <span class="rename-status-pill is-synced" id="slBranchBadge">⑂ main</span>
+        <span class="rename-status-pill" id="slHeadBadge">HEAD —</span>
+        <span class="rename-status-pill" id="slCleanBadge">Verifying SHA-256…</span>
+      </div>
+
+      <div class="sl-header-actions">
+        <button type="button" id="slVerifyBtn" class="button button-subtle" title="Re-scan workspace SHA-256 manifest">⟳ Manifest</button>
+        <button type="button" id="slRunGatesBtn" class="button button-subtle" title="Run automated Python compile, DOM parity, CSP &amp; DAG verification gates">✓ Run Gates</button>
+        <button type="button" id="slOpenCommitModalBtn" class="button button-subtle">⑂ Commit</button>
+        <button type="button" id="slNewWorkItemBtn" class="button button-primary">＋ New Work Item</button>
+      </div>
+    </header>
+
+    <!-- Dirty Workspace Alert Strip -->
+    <div id="slDirtyBanner" class="sl-dirty-banner panel" hidden></div>
+
+    <!-- Rollup KPI Summary Strip -->
+    <section class="sl-kpi-grid" aria-label="Project metrics">
+      <div class="sl-kpi-card panel">
+        <span class="eyebrow">WORK ITEMS</span>
+        <div class="sl-kpi-main"><strong id="slKpiTotalItems">0</strong> <span id="slKpiTypeBreakdown">items</span></div>
+      </div>
+      <div class="sl-kpi-card panel">
+        <span class="eyebrow">STORY POINTS ROLLUP</span>
+        <div class="sl-kpi-main"><strong id="slKpiPoints">0 / 0</strong> <span id="slKpiPointsPct">0%</span></div>
+        <div id="slKpiProgressMount" class="sl-kpi-progress-mount"></div>
+      </div>
+      <div class="sl-kpi-card panel">
+        <span class="eyebrow">DEPENDENCY HEALTH</span>
+        <div class="sl-kpi-main"><strong id="slKpiDepEdges">0</strong> <span id="slKpiBlockedCount">0 blocked</span></div>
+      </div>
+      <div class="sl-kpi-card panel">
+        <span class="eyebrow">TOKEN BUDGET &amp; BURN</span>
+        <div class="sl-kpi-main"><strong id="slKpiTokens">0k / 0k</strong> <span id="slKpiTokenBurnPct">0%</span></div>
+        <div id="slKpiTokenProgressMount" class="sl-kpi-progress-mount"></div>
+      </div>
+      <div class="sl-kpi-card panel">
+        <span class="eyebrow">COST PER STORY POINT (F-45)</span>
+        <div class="sl-kpi-main"><strong id="slKpiTokPerPt">0 tok/pt</strong> <span id="slKpiCostDelta">vs 1,250 target</span></div>
+        <div id="slKpiCostProgressMount" class="sl-kpi-progress-mount"></div>
+      </div>
+      <div class="sl-kpi-card panel">
+        <span class="eyebrow">PULL REQUESTS &amp; COMMITS</span>
+        <div class="sl-kpi-main"><strong id="slKpiPrs">0 PRs</strong> <span id="slKpiCommits">0 commits</span></div>
+      </div>
+    </section>
+
+    <!-- Roadmap Milestones Strip (Silkloom Milestones First!) -->
+    <section class="sl-roadmap-strip-wrap panel">
+      <div class="sl-roadmap-header">
+        <div>
+          <span class="eyebrow">PRIORITIZED ROADMAP MILESTONES</span>
+          <span class="sl-roadmap-hint">Click any milestone to filter the hierarchy tree or board (Silkloom milestones lead the active queue)</span>
+        </div>
+        <button type="button" id="slClearMilestoneBtn" class="mini-button" hidden>✕ Show All Milestones</button>
+      </div>
+      <div id="slMilestonesStrip" class="sl-milestones-strip"></div>
+    </section>
+
+    <!-- Primary Silkloom View Switcher -->
+    <nav class="view-tabs sl-view-tabs" aria-label="silkloom views">
+      <button type="button" id="slTabAnalyticsBtn" class="view-tab active" aria-current="page">📈 <span>Ratio &amp; Point Visuals</span></button>
+      <button type="button" id="slTabGanttBtn" class="view-tab">📊 <span>Point Gantt</span></button>
+      <button type="button" id="slTabTreeBtn" class="view-tab">🌳 <span>Backlog Tree</span></button>
+      <button type="button" id="slTabBoardBtn" class="view-tab">▦ <span>Hierarchy Board</span></button>
+      <button type="button" id="slTabDepsBtn" class="view-tab">🕸 <span>Dependency DAG</span></button>
+      <button type="button" id="slTabTokensBtn" class="view-tab">🔥 <span>Token Burn</span> <span id="slTokenTabBadge" class="tab-pill-badge">0%</span></button>
+      <button type="button" id="slTabPrsBtn" class="view-tab">⑂ <span>Pull Requests</span> <span id="slPrTabCount" class="tab-pill-badge">0</span></button>
+      <button type="button" id="slTabGovernanceBtn" class="view-tab">📜 <span>Commits &amp; Change Control</span></button>
+    </nav>
+
+    <!-- Shared Filter Bar for Tree, Board & Dependencies -->
+    <section id="slSharedFilters" class="sl-filter-bar panel">
+      <div class="sl-filter-left">
+        <button type="button" id="slExpandAllBtn" class="mini-button" title="Expand entire Feature -> Story -> Task tree">⊞ Expand All</button>
+        <button type="button" id="slCollapseFeaturesBtn" class="mini-button" title="Collapse tree to top-level Features">⊟ Features Only</button>
+      </div>
+      <div class="sl-filter-controls">
+        <select id="slFilterMilestone" aria-label="Filter by milestone">
+          <option value="">All milestones</option>
+        </select>
+        <select id="slFilterType" aria-label="Filter by work item type">
+          <option value="">All types</option>
+          <option value="epic">🔶 Epic</option>
+          <option value="feature">🟣 Feature</option>
+          <option value="user_story">🔵 User Story</option>
+          <option value="task">🟢 Task</option>
+          <option value="bug">🔴 Bug</option>
+        </select>
+        <select id="slFilterStatus" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="ACTIVE_ONLY">Active / Open only</option>
+          <option value="PLANNED">PLANNED</option>
+          <option value="GROOMED">GROOMED</option>
+          <option value="READY">READY</option>
+          <option value="IN_PROGRESS">IN_PROGRESS</option>
+          <option value="IN_REVIEW">IN_REVIEW</option>
+          <option value="COMPLETED">COMPLETED</option>
+          <option value="RESOLVED">RESOLVED</option>
+          <option value="BLOCKED">BLOCKED</option>
+          <option value="FLAGGED_FOR_REVIEW">FLAGGED_FOR_REVIEW</option>
+        </select>
+        <select id="slFilterPriority" aria-label="Filter by priority">
+          <option value="">All priorities</option>
+          <option value="1">P1 · Critical</option>
+          <option value="2">P2 · High</option>
+          <option value="3">P3 · Medium</option>
+          <option value="4">P4 · Low</option>
+        </select>
+        <select id="slFilterArea" aria-label="Filter by area path">
+          <option value="">All areas</option>
+        </select>
+        <label class="rename-next-toggle sl-blocked-toggle" for="slBlockedOnlyCheck">
+          <input id="slBlockedOnlyCheck" type="checkbox">
+          <span>🔒 Blocked only</span>
+        </label>
+        <label class="search-box sl-search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="slSearchInput" type="search" placeholder="Search ID, Name, tags, criteria… (/)" autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <!-- VIEW A: Visual Analytics — Point Breakdown, Token Spend & Estimate:Actual Ratio Variability Over Time (Feature F-49) -->
+    <section id="slAnalyticsView" class="sl-section-stack" aria-label="Point Breakdown, Token Spend and Ratio Variability Visuals">
+      <div class="sl-gantt-toolbar panel">
+        <div class="sl-gantt-summary">
+          <span class="eyebrow">FEATURE F-49 · WORK-ITEM POINT BREAKDOWN, TOKEN SPEND &amp; RATIO VARIABILITY OVER TIME</span>
+          <div class="sl-gantt-metrics">
+            <span class="rename-status-pill is-synced" id="slAnMeanRatioBadge">Mean Est:Act Ratio: 1.00×</span>
+            <span class="rename-status-pill" id="slAnStdDevBadge">StdDev σ: ±0.000 · CV: 0.0%</span>
+            <span class="rename-status-pill is-pending" id="slAnIqrBadge">IQR (P25–P75): 0.00× – 0.00×</span>
+            <span class="rename-status-pill" id="slAnTrendShiftBadge">Variability Shift: 0.0%</span>
+          </div>
+        </div>
+        <div class="sl-gantt-controls">
+          <select id="slAnItemScopeSelect" aria-label="Work item scope for per-item charts">
+            <option value="epic">Item Scope: Epics</option>
+            <option value="feature" selected>Item Scope: Features</option>
+            <option value="user_story">Item Scope: User Stories</option>
+            <option value="task">Item Scope: Tasks &amp; Bugs</option>
+            <option value="all">Item Scope: All Filtered Items</option>
+          </select>
+          <select id="slAnTimeAxisSelect" aria-label="Progression timeline granularity">
+            <option value="milestone" selected>Over Time: By Milestone Release (M0 → SL-M4)</option>
+            <option value="feature">Over Time: Sequential Feature Delivery (1..N)</option>
+          </select>
+          <select id="slAnSortSelect" aria-label="Sort work-item visual bars">
+            <option value="chrono" selected>Order: Chronological Progression</option>
+            <option value="points_desc">Order: Story Points (High → Low)</option>
+            <option value="tokens_desc">Order: Tokens Spent (High → Low)</option>
+            <option value="ratio_dev">Order: Ratio Deviation from 1.00×</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Visual 1 & Visual 2: Ratio Progression Over Time + Estimate:Actual Ratio Variability Dispersion -->
+      <div class="sl-analytics-2col">
+        <section class="sl-chart-card panel">
+          <div class="sl-chart-head">
+            <div>
+              <div class="eyebrow">CHRONOLOGICAL PROGRESSION · RATIO &amp; ±1σ VARIABILITY ENVELOPE</div>
+              <h3>Estimate-to-Actual Token Ratio Over Time</h3>
+            </div>
+            <div class="sl-chart-legend-mini">
+              <span><i class="sl-leg-swatch sw-line-gold"></i> Est:Act Ratio</span>
+              <span><i class="sl-leg-swatch sw-line-indigo"></i> Cumulative</span>
+              <span><i class="sl-leg-swatch sw-band-mint"></i> ±1σ Band</span>
+            </div>
+          </div>
+          <div class="sl-svg-chart-wrap">
+            <svg id="slChartRatioOverTimeSvg" class="sl-analytics-svg" role="img" aria-label="Estimate-to-Actual Ratio Progression Over Time"></svg>
+          </div>
+        </section>
+
+        <section class="sl-chart-card panel">
+          <div class="sl-chart-head">
+            <div>
+              <div class="eyebrow">PER-ITEM DISPERSION · POINT ESTIMATE VS. ACTUAL SPEND RATIO</div>
+              <h3>Ratio Variability Across Work Items (Target = 1.00× / 1,250 tok/pt)</h3>
+            </div>
+            <div class="sl-chart-legend-mini">
+              <span><i class="sl-leg-swatch sw-task"></i> Under Estimate (&gt;1.00×)</span>
+              <span><i class="sl-leg-swatch sw-bug"></i> Over Estimate (&lt;1.00×)</span>
+            </div>
+          </div>
+          <div class="sl-svg-chart-wrap sl-svg-scroll-y">
+            <svg id="slChartRatioVariabilitySvg" class="sl-analytics-svg" role="img" aria-label="Work Item Estimate-to-Actual Ratio Variability Chart"></svg>
+          </div>
+        </section>
+      </div>
+
+      <!-- Visual 3 & Visual 4: Point Breakdown per Work Item + Tokens Spent per Work Item -->
+      <div class="sl-analytics-2col">
+        <section class="sl-chart-card panel">
+          <div class="sl-chart-head">
+            <div>
+              <div class="eyebrow">STORY POINT ALLOCATION &amp; COMPLETION BREAKDOWN</div>
+              <h3>Point Breakdown per Work Item</h3>
+            </div>
+            <div class="sl-chart-legend-mini">
+              <span><i class="sl-leg-swatch sw-feature"></i> Feature</span>
+              <span><i class="sl-leg-swatch sw-story"></i> Story</span>
+              <span><i class="sl-leg-swatch sw-task"></i> Task</span>
+              <span><i class="sl-leg-swatch sw-bug"></i> Bug</span>
+            </div>
+          </div>
+          <div class="sl-svg-chart-wrap sl-svg-scroll-y">
+            <svg id="slChartPointsPerItemSvg" class="sl-analytics-svg" role="img" aria-label="Story Point Breakdown per Work Item"></svg>
+          </div>
+        </section>
+
+        <section class="sl-chart-card panel">
+          <div class="sl-chart-head">
+            <div>
+              <div class="eyebrow">ACTUAL TOKEN BURN VS. POINT-ESTIMATE BUDGET</div>
+              <h3>Tokens Spent per Work Item</h3>
+            </div>
+            <div class="sl-chart-legend-mini">
+              <span><i class="sl-leg-swatch sw-tok-spent"></i> Tokens Spent</span>
+              <span><i class="sl-leg-swatch sw-tok-bud"></i> Budget Marker</span>
+            </div>
+          </div>
+          <div class="sl-svg-chart-wrap sl-svg-scroll-y">
+            <svg id="slChartTokensPerItemSvg" class="sl-analytics-svg" role="img" aria-label="Tokens Spent per Work Item"></svg>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 0: Story-Point Progression & Parallel Dependency-Overlap SVG Gantt Chart (Features F-40 & F-42) -->
+    <section id="slGanttView" class="sl-section-stack" aria-label="Story-Point Progression Gantt Chart" hidden>
+      <div class="sl-gantt-toolbar panel">
+        <div class="sl-gantt-summary">
+          <span class="eyebrow">STORY-POINT PROGRESSION &amp; PARALLEL DEPENDENCY OVERLAP</span>
+          <div class="sl-gantt-metrics">
+            <span class="rename-status-pill is-synced" id="slGanttSpanBadge">Critical Span: 0 pts</span>
+            <span class="rename-status-pill" id="slGanttTotalWorkBadge">Total Work: 0 pts</span>
+            <span class="rename-status-pill is-pending" id="slGanttParallelBadge">Parallel Overlap: 1.0×</span>
+            <span class="rename-status-pill" id="slGanttPeakStreamsBadge">Peak Parallel: 1 stream</span>
+          </div>
+        </div>
+        <div class="sl-gantt-controls">
+          <select id="slGanttBaselineSelect" aria-label="Gantt baseline scope">
+            <option value="active">Active Roadmap (0 pt = Now, Parallel Streams)</option>
+            <option value="full">Full Project History (M0 → M8 Cumulative)</option>
+          </select>
+          <select id="slGanttZoomSelect" aria-label="Gantt horizontal point scale">
+            <option value="9">Scale: Compact (9 px/pt)</option>
+            <option value="14" selected>Scale: Standard (14 px/pt)</option>
+            <option value="22">Scale: Detailed (22 px/pt)</option>
+          </select>
+          <label class="rename-next-toggle sl-blocked-toggle" for="slGanttArrowsCheck">
+            <input id="slGanttArrowsCheck" type="checkbox" checked>
+            <span>⛓ Dependency Arrows</span>
+          </label>
+          <label class="rename-next-toggle sl-blocked-toggle" for="slGanttFeaturesOnlyCheck">
+            <input id="slGanttFeaturesOnlyCheck" type="checkbox">
+            <span>🟣 Features Only</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="sl-gantt-legend panel">
+        <span><i class="sl-leg-swatch sw-feature"></i> Feature Rollup</span>
+        <span><i class="sl-leg-swatch sw-story"></i> User Story</span>
+        <span><i class="sl-leg-swatch sw-task"></i> Task</span>
+        <span><i class="sl-leg-swatch sw-bug"></i> Bug</span>
+        <span><i class="sl-leg-swatch sw-crit"></i> ⚡ Critical Path (0 slack)</span>
+        <span><i class="sl-leg-swatch sw-codev"></i> ⇄ Co-Dev Overlap (<code>overlap_pts &gt; 0</code>)</span>
+        <span class="sl-gantt-legend-note">Items without blocking dependencies align in parallel from <code>0 pt</code>; click any bar to edit points, dependencies, or co-dev overlap.</span>
+      </div>
+
+      <div id="slGanttScrollWrap" class="sl-gantt-scroll-wrap panel">
+        <svg id="slGanttSvg" class="sl-gantt-svg" role="img" aria-label="Story-Point Dependency Gantt Chart"></svg>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Azure DevOps-Style Graphical Hierarchical Tree Grid -->
+    <section id="slTreeView" class="sl-tree-panel panel" aria-label="Hierarchical work item tree" hidden>
+      <div class="sl-tree-header" role="row">
+        <div>ID &amp; Hierarchical Work Item</div>
+        <div>Type</div>
+        <div>Status</div>
+        <div>Priority</div>
+        <div>Points</div>
+        <div>Tokens / Budget</div>
+        <div>Rollup Progress</div>
+        <div>Dependencies</div>
+        <div>Milestone / Pt Span</div>
+        <div>Actions</div>
+      </div>
+      <div id="slTreeRows" class="sl-tree-rows" aria-live="polite"></div>
+    </section>
+
+    <!-- VIEW 2: Graphical Kanban Hierarchy Board -->
+    <section id="slBoardView" class="sl-board-grid" aria-label="Hierarchy sprint board" hidden></section>
+
+    <!-- VIEW 3: Interactive SVG Dependency Flow Network & Blocker Chain Explorer (Feature F-39 / US-39.2) -->
+    <section id="slDepsView" class="sl-section-stack" hidden>
+      <div class="rename-header-bar panel">
+        <div class="library-results-title">
+          <div class="eyebrow">TOPOLOGICAL LAYERED DAG · PREDECESSOR → SUCCESSOR SILK THREADS</div>
+          <h2>Interactive Dependency Flow Network</h2>
+          <div class="library-subheading">
+            Click any node in the graph to illuminate its full upstream prerequisite chain and downstream unblocked path; click <strong>Inspect Selected Node</strong> to edit dependencies or co-development overlap.
+          </div>
+        </div>
+        <div class="sl-header-actions">
+          <span id="slDagFocusLabel" class="rename-status-pill">Click a node to trace lineage</span>
+          <button type="button" id="slDagInspectBtn" class="button button-subtle" hidden>✎ Inspect Selected Node</button>
+          <button type="button" id="slDagClearFocusBtn" class="mini-button" hidden>Clear Trace</button>
+        </div>
+      </div>
+      <div class="sl-dag-scroll-wrap panel">
+        <svg id="slDagSvg" class="sl-dag-svg" role="img" aria-label="Topological Dependency Flow Graph"></svg>
+      </div>
+      <div id="slDepsList" class="sl-deps-list panel"></div>
+    </section>
+
+    <!-- VIEW 3B: Token Burn vs. Point Budget Analytics & Efficiency Summaries (Feature F-44) -->
+    <section id="slTokensView" class="sl-section-stack" hidden>
+      <div class="rename-header-bar panel">
+        <div class="library-results-title">
+          <div class="eyebrow">FEATURE F-44 · TOKEN BUDGET ALLOCATION, BURN &amp; STORY-POINT EFFICIENCY</div>
+          <h2>Token Burn vs. Point Budget Summary</h2>
+          <div class="library-subheading">
+            Tracks allocated token budgets against actual tokens burned across every Milestone, Feature, User Story, Task, Bug, and Pull Request — highlighting burn velocity (<code>tokens / Story Point</code>) and projected remaining budget.
+          </div>
+        </div>
+        <div class="sl-gantt-metrics">
+          <span class="rename-status-pill is-synced" id="slTokAvgRateBadge">Avg: 0 tok/pt</span>
+          <span class="rename-status-pill" id="slTokRemainingBadge">Remaining: 0 tokens</span>
+          <span class="rename-status-pill is-pending" id="slTokProjectedBadge">Projected Rem. Burn: 0 tokens</span>
+          <span class="rename-status-pill" id="slTokOverBudgetBadge">0 over budget</span>
+        </div>
+      </div>
+
+      <!-- Per-Work-Item-Type Cost per Story Point Breakdown (Feature F-45) -->
+      <section class="sl-token-table-card panel">
+        <div class="sl-token-card-head">
+          <div>
+            <div class="eyebrow">FEATURE F-45 · TOKENS-PER-POINT COST BY WORK ITEM TYPE</div>
+            <h3>Point Cost Efficiency Breakdown (Target Baseline: 1,250 tok/pt)</h3>
+          </div>
+        </div>
+        <div id="slTypeCostGrid" class="sl-type-cost-grid"></div>
+      </section>
+
+      <div class="sl-tokens-grid">
+        <section class="sl-token-table-card panel">
+          <div class="sl-token-card-head">
+            <div>
+              <div class="eyebrow">ROADMAP BURN VS. POINT COMPLETION</div>
+              <h3>Milestone Token &amp; Story-Point Rollup</h3>
+            </div>
+          </div>
+          <div id="slMilestoneTokenTable" class="sl-token-table-list"></div>
+        </section>
+
+        <section class="sl-token-table-card panel">
+          <div class="sl-token-card-head">
+            <div>
+              <div class="eyebrow">FEATURE EFFICIENCY &amp; VARIANCE</div>
+              <h3>Feature Burn vs. Point Budget</h3>
+            </div>
+          </div>
+          <div id="slFeatureTokenTable" class="sl-token-table-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Azure DevOps-Style Pull Request Mockups -->
+    <section id="slPrsView" class="sl-section-stack" hidden>
+      <div class="rename-header-bar panel">
+        <div class="library-results-title">
+          <div class="eyebrow">CODING STANDARD CS-10 · PULL REQUEST MOCKUP STUDIO</div>
+          <h2>Pull Requests &amp; Change Summaries</h2>
+          <div class="library-subheading">Every code or backlog change is captured as a structured local Pull Request Mockup with summary highlights, file SHA-256 diffs, linked work items, and verification gates.</div>
+        </div>
+        <button type="button" id="slToggleNewPrBtn" class="button button-primary">＋ Mockup Pull Request</button>
+      </div>
+
+      <form id="slNewPrForm" class="tracker-inline-form panel" hidden>
+        <div class="eyebrow">MOCKUP NEW LOCAL PULL REQUEST</div>
+        <div class="tracker-form-grid">
+          <input id="slPrSource" type="text" maxlength="60" placeholder="Source branch (e.g. feat/SL-M2-gantt)" required>
+          <input id="slPrTarget" type="text" maxlength="60" value="main" placeholder="Target branch" required>
+          <input id="slPrCrId" type="text" maxlength="20" placeholder="Change Request ID (e.g. CR-0007)">
+          <input id="slPrItems" type="text" maxlength="160" placeholder="Linked Work Item IDs (comma-separated)">
+        </div>
+        <input id="slPrTitle" type="text" maxlength="160" placeholder="Pull Request title…" required>
+        <input id="slPrSummary" type="text" maxlength="400" placeholder="Executive summary of changes…" required>
+        <textarea id="slPrHighlights" rows="3" placeholder="Key change highlights (one bullet per line)…"></textarea>
+        <div class="modal-actions">
+          <button type="button" id="slCancelPrBtn" class="button button-subtle">Cancel</button>
+          <button type="submit" class="button button-primary">Create PR Mockup</button>
+        </div>
+      </form>
+
+      <div id="slPrsList" class="sl-prs-stack"></div>
+    </section>
+
+    <!-- VIEW 5: Commits, Change Control Requests & Coding Standards -->
+    <section id="slGovernanceView" class="sl-section-stack" hidden>
+      <div class="rename-header-bar panel">
+        <div class="library-results-title">
+          <div class="eyebrow">GIT-LESS COMMIT DAG · CHANGE REQUESTS &amp; STANDARDS</div>
+          <h2>Change Control &amp; Commit Ledger</h2>
+          <div class="library-subheading">Immutable SHA-256 commit snapshots, formal Change Requests (<code>CR-XXXX</code>), Coding Standards (<code>CS-01</code>–<code>CS-10</code>), and session logs.</div>
+        </div>
+        <button type="button" id="slToggleNewCrBtn" class="button button-primary">＋ New Change Request</button>
+      </div>
+
+      <form id="slNewCrForm" class="tracker-inline-form panel" hidden>
+        <div class="eyebrow">CREATE FORMAL CHANGE REQUEST</div>
+        <div class="tracker-form-grid">
+          <select id="slCrRisk" aria-label="Risk level">
+            <option value="low">Risk: Low</option>
+            <option value="medium">Risk: Medium</option>
+            <option value="high">Risk: High</option>
+          </select>
+          <input id="slCrItems" type="text" maxlength="140" placeholder="Work Item IDs (comma-separated)">
+          <select id="slCrRequester" aria-label="Requested by">
+            <option value="project_owner">Requested by: project_owner</option>
+            <option value="Quix">Requested by: Quix</option>
+            <option value="kwaku_weaver">Requested by: kwaku_weaver</option>
+          </select>
+        </div>
+        <input id="slCrTitle" type="text" maxlength="160" placeholder="Change Request title…" required>
+        <input id="slCrRationale" type="text" maxlength="400" placeholder="Rationale…" required>
+        <input id="slCrImpact" type="text" maxlength="400" placeholder="Impact &amp; rollback summary…">
+        <div class="modal-actions">
+          <button type="button" id="slCancelCrBtn" class="button button-subtle">Cancel</button>
+          <button type="submit" class="button button-primary">Save Change Request</button>
+        </div>
+      </form>
+
+      <div id="slStandardsList" class="rename-pending-list panel"></div>
+      <div id="slCrsList" class="rename-pending-list panel"></div>
+      <div id="slCommitsList" class="rename-pending-list panel"></div>
+    </section>
+
+    <footer class="app-footer">
+      <span class="footer-brand">
+        <img src="/silkloom-logo.svg" alt="" class="footer-logo" width="15" height="15">
+        <span>silkloom</span>
+        <span id="slFooterVersion" class="footer-version-badge">v19.3.1</span>
+        <span class="footer-dot">·</span>
+        <span>anansi local project &amp; change weaver (<code>project_tracker.json</code>)</span>
+      </span>
+      <span id="slFooterStatus">100% local · zero external services</span>
+    </footer>
+  </div>
+
+  <!-- Slide-Over Work Item Inspector & Editor Drawer (Feature F-37 / US-37.2) -->
+  <div id="slDrawerBackdrop" class="sl-drawer-backdrop" hidden>
+    <aside class="sl-drawer panel" role="dialog" aria-modal="true" aria-labelledby="slDrawerHeading">
+      <div class="sl-drawer-header">
+        <div>
+          <div class="eyebrow" id="slDrawerEyebrow">WORK ITEM INSPECTOR</div>
+          <h2 id="slDrawerHeading">New Work Item</h2>
+        </div>
+        <button type="button" id="slDrawerCloseBtn" class="emoji-picker-close" aria-label="Close inspector">×</button>
+      </div>
+
+      <form id="slWorkItemForm" class="sl-drawer-form">
+        <div class="sl-form-row-3">
+          <div class="cfg-field">
+            <label for="slFieldId">ID (auto if blank)</label>
+            <input id="slFieldId" type="text" maxlength="28" placeholder="Auto (e.g. F-42)">
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldType">Type</label>
+            <select id="slFieldType">
+              <option value="epic">🔶 Epic</option>
+              <option value="feature">🟣 Feature</option>
+              <option value="user_story">🔵 User Story</option>
+              <option value="task">🟢 Task</option>
+              <option value="bug">🔴 Bug</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldParent">Parent Work Item ID</label>
+            <input id="slFieldParent" type="text" maxlength="28" placeholder="e.g. F-36 or US-36.1">
+          </div>
+        </div>
+
+        <div class="cfg-field">
+          <label for="slFieldName">Name</label>
+          <input id="slFieldName" type="text" maxlength="200" placeholder="Clear, action-oriented work item name…" required>
+        </div>
+
+        <div class="sl-form-row-4">
+          <div class="cfg-field">
+            <label for="slFieldStatus">Status</label>
+            <select id="slFieldStatus">
+              <option value="PLANNED">PLANNED</option>
+              <option value="GROOMED">GROOMED</option>
+              <option value="READY">READY</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="IN_REVIEW">IN_REVIEW</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="RESOLVED">RESOLVED</option>
+              <option value="BLOCKED">BLOCKED</option>
+              <option value="FLAGGED_FOR_REVIEW">FLAGGED_FOR_REVIEW</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldPriority">Priority</label>
+            <select id="slFieldPriority">
+              <option value="1">1 - Critical</option>
+              <option value="2">2 - High</option>
+              <option value="3">3 - Medium</option>
+              <option value="4">4 - Low</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldPoints">Story Points</label>
+            <input id="slFieldPoints" type="number" min="0" max="100" step="1" value="3">
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldMilestone">Milestone</label>
+            <input id="slFieldMilestone" type="text" maxlength="16" value="SL-M2">
+          </div>
+        </div>
+
+        <div class="sl-form-row-4">
+          <div class="cfg-field">
+            <label for="slFieldArea">Area Path</label>
+            <input id="slFieldArea" type="text" maxlength="60" value="anansi\Silkloom">
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldAssignee">Assignee</label>
+            <select id="slFieldAssignee">
+              <option value="Quix" selected>Quix</option>
+              <option value="project_owner">project_owner</option>
+              <option value="kwaku_weaver">kwaku_weaver</option>
+            </select>
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldOverlapPts" title="Points of concurrent co-development overlap permitted before predecessor finishes">Co-Dev Overlap (pts)</label>
+            <input id="slFieldOverlapPts" type="number" min="0" max="50" step="1" value="0">
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldPointSpan">Computed Point Span</label>
+            <input id="slFieldPointSpan" type="text" value="0 → 0 pt" disabled>
+          </div>
+        </div>
+
+        <div class="sl-form-row-4">
+          <div class="cfg-field">
+            <label for="slFieldTokenBudget">Token Budget</label>
+            <input id="slFieldTokenBudget" type="number" min="0" max="10000000" step="250" value="3750">
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldTokensSpent">Tokens Spent</label>
+            <input id="slFieldTokensSpent" type="number" min="0" max="10000000" step="100" value="0">
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldTokenEfficiency">Burn % &amp; Rate</label>
+            <input id="slFieldTokenEfficiency" type="text" value="0% · 0 tok/pt" disabled>
+          </div>
+          <div class="cfg-field">
+            <label for="slFieldTokenVariance">Remaining Budget</label>
+            <input id="slFieldTokenVariance" type="text" value="3,750 tok" disabled>
+          </div>
+        </div>
+
+        <div class="cfg-field">
+          <label for="slFieldPredecessors">Predecessor Dependencies (IDs that must complete before this item)</label>
+          <input id="slFieldPredecessors" type="text" maxlength="200" placeholder="Comma-separated IDs, e.g. F-36, US-37.1">
+          <div id="slDrawerDepLinks" class="card-context-strip"></div>
+        </div>
+
+        <div class="cfg-field">
+          <label for="slFieldTags">Tags (comma-separated)</label>
+          <input id="slFieldTags" type="text" maxlength="160" placeholder="e.g. silkloom, hierarchy, gantt">
+        </div>
+
+        <div class="cfg-field">
+          <label for="slFieldDesc">Description</label>
+          <textarea id="slFieldDesc" rows="3" placeholder="Detailed scope &amp; architectural notes…"></textarea>
+        </div>
+
+        <div class="cfg-field">
+          <label for="slFieldCriteria">Acceptance Criteria</label>
+          <textarea id="slFieldCriteria" rows="3" placeholder="Definition of Done / verification checks…"></textarea>
+        </div>
+
+        <div id="slDrawerError" class="inline-message" aria-live="polite"></div>
+
+        <div class="sl-drawer-actions">
+          <button type="button" id="slDrawerAddChildBtn" class="button button-subtle" hidden>＋ Add Child Item</button>
+          <div class="sl-drawer-actions-right">
+            <button type="button" id="slDrawerCancelBtn" class="button button-subtle">Cancel</button>
+            <button type="submit" id="slDrawerSaveBtn" class="button button-primary">Save Work Item</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Quick Log Token Burn Strip inside Inspector (Feature F-44) -->
+      <section id="slDrawerTokenLogSection" class="sl-drawer-comments" hidden>
+        <div class="eyebrow">🔥 LOG INCREMENTAL TOKEN BURN</div>
+        <form id="slDrawerLogTokensForm" class="trk-comment-form">
+          <input id="slLogTokensDeltaInput" type="number" step="50" placeholder="+Tokens (e.g. 1200)" required>
+          <input id="slLogTokensNoteInput" type="text" maxlength="200" placeholder="Session / step note (optional)…">
+          <button type="submit" class="button button-subtle">＋ Log Burn</button>
+        </form>
+      </section>
+
+      <!-- Discussion & Activity Log inside Drawer -->
+      <section id="slDrawerCommentsSection" class="sl-drawer-comments" hidden>
+        <div class="eyebrow">DISCUSSION &amp; AUDIT THREAD</div>
+        <div id="slDrawerCommentsList" class="sl-comments-list"></div>
+        <form id="slDrawerCommentForm" class="trk-comment-form">
+          <select id="slCommentAuthor" aria-label="Comment author">
+            <option value="Quix" selected>Quix</option>
+            <option value="project_owner">project_owner</option>
+            <option value="kwaku_weaver">kwaku_weaver</option>
+          </select>
+          <input id="slCommentInput" type="text" maxlength="400" placeholder="Add a timestamped comment…">
+          <button type="submit" class="button button-subtle">Post</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Commit Snapshot Modal -->
+  <div id="slCommitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="slCommitModalTitle" hidden>
+    <div class="modal-dialog modal-dialog-wide panel">
+      <div class="eyebrow">GIT-LESS SOURCE CONTROL</div>
+      <h2 id="slCommitModalTitle" class="modal-title">Record Workspace Commit Snapshot</h2>
+      <p class="modal-desc">Computes SHA-256 hashes across all tracked project files and appends an immutable commit node to <code>project_tracker.json</code>.</p>
+      <form id="slCommitForm" class="rename-override-form">
+        <div class="tracker-form-grid">
+          <input id="slCommitBranch" type="text" maxlength="60" placeholder="Branch (blank = active branch)">
+          <input id="slCommitItems" type="text" maxlength="140" placeholder="Work Item IDs (comma-separated)">
+          <select id="slCommitAuthor" aria-label="Commit author">
+            <option value="Quix" selected>Quix</option>
+            <option value="project_owner">project_owner</option>
+            <option value="kwaku_weaver">kwaku_weaver</option>
+          </select>
+        </div>
+        <input id="slCommitMessage" type="text" maxlength="200" placeholder="Commit message (e.g. feat(SL-M1): launch silkloom hierarchy board)…" required>
+        <label class="rename-next-toggle" for="slCommitAllowEmpty">
+          <input id="slCommitAllowEmpty" type="checkbox">
+          <span>Allow metadata-only commit when file tree is clean</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="slCommitCancelBtn" class="button button-subtle">Cancel</button>
+          <button type="submit" class="button button-primary">Record Commit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="slToast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

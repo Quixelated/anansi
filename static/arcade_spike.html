@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111318">
+  <title>Anansi Flow &amp; Arcade · Spike F-70 Sandbox</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/arcade_spike.css">
+  <script src="/arcade_spike.js" defer></script>
+</head>
+<body class="as-body">
+  <div class="as-shell">
+    <!-- Top Sandbox Command Bar -->
+    <header class="as-topbar panel">
+      <div class="as-topbar-left">
+        <a href="/" id="asReturnWeaverLink" class="button button-subtle" title="Return to Weaver Main Stage">← <span>Back to Weaver</span></a>
+        <div class="as-brand">
+          <img src="/logo.svg" alt="" width="32" height="32">
+          <div>
+            <div class="as-title-row">
+              <strong>anansi flow &amp; arcade</strong>
+              <span class="rename-status-pill is-synced">SPIKE F-70 SANDBOX · READ-ONLY</span>
+            </div>
+            <div class="as-subtitle">Test-drive keyboard combos (<kbd>1</kbd>–<kbd>9</kbd>), Pause-Safe Blitz vs. Zen Loom, Boss Clips, Tag Constellations &amp; WebAudio Kora chimes.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="as-topbar-right">
+        <div class="queue-mode-pills" role="group" aria-label="Tempo mode">
+          <button type="button" id="asModeZenBtn" class="queue-mode-pill is-active" aria-pressed="true">🌿 Zen Loom</button>
+          <button type="button" id="asModeBlitzBtn" class="queue-mode-pill" aria-pressed="false">⚡ 60s Blitz</button>
+        </div>
+        <button type="button" id="asSoundToggleBtn" class="mini-button active" aria-pressed="true" title="Toggle synthesized WebAudio pentatonic kora chimes">🔊 Chimes On</button>
+        <select id="asThemeSelect" class="studio-compact-select" aria-label="Preview theme in sandbox">
+          <option value="obsidian_studio">🎨 Obsidian Studio</option>
+          <option value="rainbow_pastel">🌈 Rainbow Pastel Overdrive</option>
+          <option value="rgb_overdrive">⚡ RGB Chroma Overdrive</option>
+          <option value="golden_twilight">✨ Golden Twilight</option>
+          <option value="daylight_atelier">☀ Daylight Atelier</option>
+          <option value="emerald_canopy">🌿 Emerald Canopy</option>
+        </select>
+        <button type="button" id="asResetSessionBtn" class="mini-button" title="Reset sandbox score, quests &amp; bingo board">↺ Reset</button>
+      </div>
+    </header>
+
+    <!-- Folklore Rank, Silk-Streak Combo & Pause-Safe Blitz HUD Strip -->
+    <section class="as-hud-strip panel" aria-label="Flow and progression HUD">
+      <div class="as-rank-block">
+        <div class="eyebrow">ANANSI FOLKLORE RANK (M-06)</div>
+        <div class="as-rank-row">
+          <strong id="asRankTitle">🕷 Apprentice Spinner</strong>
+          <span id="asXpLabel" class="rename-status-pill is-synced">0 Silk XP</span>
+        </div>
+        <svg class="as-bar-svg" viewBox="0 0 200 6" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="0" width="200" height="6" rx="3" class="as-svg-track"></rect>
+          <rect id="asXpFillRect" x="0" y="0" width="8" height="6" rx="3" class="as-svg-fill-xp"></rect>
+        </svg>
+      </div>
+
+      <div class="as-streak-block">
+        <div class="eyebrow">SILK-STREAK RESONANCE (M-01)</div>
+        <div class="as-rank-row">
+          <strong id="asComboMultiplier">1× Flow</strong>
+          <span id="asStreakCountBadge" class="rename-status-pill">0 clip streak</span>
+          <span id="asClipsCuratedBadge" class="dup-spec-chip">0 curated</span>
+        </div>
+        <svg class="as-bar-svg" viewBox="0 0 200 6" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="0" width="200" height="6" rx="3" class="as-svg-track"></rect>
+          <rect id="asStreakFillRect" x="0" y="0" width="0" height="6" rx="3" class="as-svg-fill-gold"></rect>
+        </svg>
+      </div>
+
+      <div class="as-tempo-block">
+        <div class="eyebrow" id="asTempoEyebrow">ZEN LOOM BREATHING MANDALA (M-03)</div>
+        <div class="as-rank-row">
+          <strong id="asTimerLabel">Timer-Free Flow</strong>
+          <span id="asPauseSafeBadge" class="rename-status-pill is-synced">✓ Pause-Safe Guard Active</span>
+        </div>
+        <svg class="as-bar-svg" viewBox="0 0 200 6" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="0" width="200" height="6" rx="3" class="as-svg-track"></rect>
+          <rect id="asTimerFillRect" x="0" y="0" width="200" height="6" rx="3" class="as-svg-fill-mint"></rect>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Main Playable 3-Column Arena: Simulated Stage | Quick 1-9 Tag Loom | Quests & 3x3 Constellation -->
+    <div class="as-arena-grid">
+      <!-- Column 1: Simulated Pure-SVG Video Stage + Boss-Clip Fog Bar -->
+      <section class="as-stage-card panel">
+        <div class="as-stage-head">
+          <div class="as-stage-title-group">
+            <span id="asClipBadge" class="rename-status-pill is-synced">🎬 CLIP 1 / 6</span>
+            <strong id="asClipFilename">01_Neon_Festival_Parade.mp4</strong>
+            <span id="asBountyBadge" class="dup-confidence-pill" hidden>🎲 2× Lucky Bounty!</span>
+          </div>
+          <div class="as-stage-head-actions">
+            <button type="button" id="asLuckySpinBtn" class="mini-button" title="Deal a random blind-spot clip with a 2x Silk XP Bounty (Shortcut: L)">🎲 Lucky Spin</button>
+            <button type="button" id="asDeferClipBtn" class="mini-button" title="Defer complex clip to Deep Watch without breaking your streak (Shortcut: D)">⏭ Defer</button>
+          </div>
+        </div>
+
+        <!-- Boss Clip Uncurated Fog HP Bar (M-05 — shown on >10m Boss Clips) -->
+        <div id="asBossBarWrap" class="as-boss-wrap" hidden>
+          <div class="as-boss-top">
+            <span class="eyebrow">🐉 BOSS CLIP ENCOUNTER (&gt;10 MIN ARCHIVE) — DEPLETE UNCURATED FOG WITH TAGS, NOTES &amp; COVER</span>
+            <strong id="asBossFogPct">100% Fog</strong>
+          </div>
+          <svg class="as-bar-svg as-boss-svg" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="0" width="300" height="8" rx="4" class="as-svg-track"></rect>
+            <rect id="asBossFogFillRect" x="0" y="0" width="300" height="8" rx="4" class="as-svg-fill-boss"></rect>
+          </svg>
+          <div class="as-boss-actions">
+            <button type="button" id="asBossPinNoteBtn" class="mini-button">💬 + Pin Timestamp Chapter (−25% Fog)</button>
+            <button type="button" id="asBossCaptureCoverBtn" class="mini-button">📸 + Capture Storyboard Cover (−25% Fog)</button>
+          </div>
+        </div>
+
+        <!-- Pure-SVG Animated Synthetic Video Stage + Radial Silk-Burst Celebration Layer -->
+        <div class="as-video-viewport">
+          <svg id="asStageSvg" class="as-stage-svg" viewBox="0 0 640 320" role="img" aria-label="Simulated video playback stage">
+            <rect x="0" y="0" width="640" height="320" rx="12" class="as-stage-bg"></rect>
+            <g id="asSceneArtworkGroup"></g>
+            <g id="asCelebrationLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Scrubber & Transport Controls (Demonstrates Pause-Safe Timer Freeze!) -->
+        <div class="as-transport-bar">
+          <button type="button" id="asPlayPauseBtn" class="mini-button active">⏸ Scrub / Pause (Space)</button>
+          <span id="asTimecodeLabel" class="studio-timecode">0:08 / 0:42</span>
+          <svg id="asScrubSvg" class="as-scrub-svg" viewBox="0 0 400 12" preserveAspectRatio="none" aria-label="Simulated timeline">
+            <rect x="0" y="4" width="400" height="4" rx="2" class="as-svg-track"></rect>
+            <rect id="asScrubFillRect" x="0" y="4" width="80" height="4" rx="2" class="as-svg-fill-xp"></rect>
+            <circle id="asScrubHeadCircle" cx="80" cy="6" r="5" class="as-svg-head"></circle>
+          </svg>
+          <button type="button" id="asCompleteClipBtn" class="button button-primary" title="Lock in tags &amp; advance to next clip (Enter or →)">✓ Lock &amp; Next →</button>
+        </div>
+
+        <div id="asFeedbackBanner" class="as-feedback-banner">
+          Press <kbd>1</kbd>–<kbd>9</kbd> (or click tags) to weave tags onto this clip — apply <strong>2+ tags</strong> for a Specificity Depth Bonus, then press <kbd>Enter</kbd> or <kbd>→</kbd>!
+        </div>
+      </section>
+
+      <!-- Column 2: Keyboard 1-9 Quick Tag Loom -->
+      <section class="as-tags-card panel">
+        <div class="panel-heading studio-compact-heading">
+          <div>
+            <div class="eyebrow">QUICK TAG LOOM (<kbd>1</kbd>–<kbd>9</kbd>)</div>
+            <h3>Weave Tags onto Clip</h3>
+          </div>
+          <span id="asAppliedCountBadge" class="tag-count">0</span>
+        </div>
+        <div id="asDepthGuardHint" class="as-guard-hint">
+          🛡 <strong>Accuracy Guardrail:</strong> Apply at least <strong>2 tags</strong> (or complete Boss actions) to build your Silk-Streak multiplier!
+        </div>
+        <div id="asTagButtonsList" class="as-tag-list"></div>
+      </section>
+
+      <!-- Column 3: Session Curation Quests (M-02) & 3x3 Tag Constellation Bingo (M-04) -->
+      <aside class="as-side-column">
+        <section class="panel as-quests-card">
+          <div class="panel-heading studio-compact-heading">
+            <div>
+              <div class="eyebrow">SESSION CURATION QUESTS (M-02)</div>
+              <h3>Active Bounties</h3>
+            </div>
+            <button type="button" id="asRerollQuestsBtn" class="mini-button" title="Deal 3 fresh session quests">🎲 Reroll</button>
+          </div>
+          <div id="asQuestsList" class="as-quests-list"></div>
+        </section>
+
+        <section class="panel as-bingo-card">
+          <div class="panel-heading studio-compact-heading">
+            <div>
+              <div class="eyebrow">3×3 TAG CONSTELLATION BINGO (M-04)</div>
+              <h3>Silk Star Map (<span id="asBingoLinesBadge">0 lines</span>)</h3>
+            </div>
+            <button type="button" id="asNewBingoBtn" class="mini-button" title="Generate a fresh 3x3 Tag Constellation card">✦ New Card</button>
+          </div>
+          <div class="as-bingo-wrap">
+            <div id="asBingoGrid" class="as-bingo-grid"></div>
+            <svg id="asConstellationLinesSvg" class="as-constellation-svg" viewBox="0 0 300 180" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Bottom Ideation Scorecard & Owner Bookmark Selector (T-70.1.1 & T-70.1.3) -->
+    <section class="panel as-matrix-panel">
+      <div class="rename-header-bar">
+        <div class="library-results-title">
+          <div class="eyebrow">SPIKE F-70 IDEATION DOSSIER &amp; FOLLOW-ON MENU · STAR YOUR FAVORITES</div>
+          <h2>8 Evaluated Video-Tagging Game &amp; Flow Mechanics</h2>
+          <div class="library-subheading">
+            Star (<strong id="asStarredSummaryText">0 mechanics starred</strong>) the concepts you enjoy most while testing above. Starred picks stay saved locally in your browser so you can tell Quix which follow-on package to build whenever you are ready.
+          </div>
+        </div>
+      </div>
+      <div id="asMechanicsMatrixGrid" class="as-mechanics-grid"></div>
+    </section>
+  </div>
+</body>
+</html>

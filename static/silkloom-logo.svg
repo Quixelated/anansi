@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  silkloom vector emblem (Feature F-36 / US-36.1)
+  - Project tracker & git-less change weaver for anansi.
+  - 100% local, CSP-compliant 1024x1024 SVG using pure presentation attributes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     shape-rendering="geometricPrecision"
+     role="img"
+     aria-labelledby="silkloomTitle silkloomDesc">
+  <title id="silkloomTitle">silkloom — anansi work and change weaver</title>
+  <desc id="silkloomDesc">Geometric loom frame with indigo warp threads, golden weft bars, and an Anansi diamond shuttle at the center.</desc>
+
+  <!-- Rounded obsidian-slate tile -->
+  <rect x="32" y="32" width="960" height="960" rx="216"
+        fill="#131724"
+        stroke="#3b486b"
+        stroke-width="24"/>
+
+  <!-- Top & bottom loom beams -->
+  <rect x="168" y="164" width="688" height="44" rx="22" fill="#8b9cff"/>
+  <rect x="168" y="816" width="688" height="44" rx="22" fill="#8b9cff"/>
+
+  <!-- Four vertical indigo warp threads -->
+  <g stroke="#5e72d9" stroke-width="28" stroke-linecap="round">
+    <line x1="272" y1="208" x2="272" y2="816"/>
+    <line x1="432" y1="208" x2="432" y2="816"/>
+    <line x1="592" y1="208" x2="592" y2="816"/>
+    <line x1="752" y1="208" x2="752" y2="816"/>
+  </g>
+
+  <!-- Three horizontal woven weft bars (representing hierarchical rows / Gantt bars) -->
+  <rect x="208" y="292" width="444" height="40" rx="20" fill="#75d7ae"/>
+  <rect x="372" y="692" width="444" height="40" rx="20" fill="#f0b965"/>
+
+  <!-- Dependency connector curve linking upper bar to central Anansi shuttle -->
+  <path d="M 652 312 C 748 312 748 512 656 512"
+        fill="none"
+        stroke="#f0b965"
+        stroke-width="24"
+        stroke-linecap="round"/>
+
+  <!-- Central Anansi diamond shuttle -->
+  <polygon points="512,356 668,512 512,668 356,512" fill="#8b9cff"/>
+  <polygon points="512,418 606,512 512,606 418,512" fill="#131724"/>
+  <polygon points="512,454 570,512 512,570 454,512" fill="#f0b965"/>
+</svg>

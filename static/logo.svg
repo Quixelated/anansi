@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  anansi primary vector emblem (US-10.1)
+  - Simplified, ultra-clean, high-clarity 1024x1024 flat vector mark.
+  - 100% local, standalone SVG using pure SVG presentation attributes (zero
+    inline CSS style="", gradients, external fonts, or scripts) for strict
+    Content-Security-Policy compliance and identical rendering across all
+    browsers and OS previewers.
+  - Visual motif:
+      1. Rounded obsidian-slate tile (#141824) with a crisp slate-indigo border.
+      2. Single vertical golden silk drop-thread (#f0b965) from the top rim.
+      3. Minimalist circular cephalothorax and eight bold, wide-spaced legs
+         (#8b9cff) radiating cleanly from the thorax hub.
+      4. Akan-inspired geometric diamond abdomen with a dark negative-space
+         channel framing a crisp golden diamond core (#f0b965).
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     shape-rendering="geometricPrecision"
+     role="img"
+     aria-labelledby="anansiLogoTitle anansiLogoDesc">
+  <title id="anansiLogoTitle">anansi logo</title>
+  <desc id="anansiLogoDesc">Minimalist geometric Anansi spider suspended from a golden silk thread, featuring eight bold indigo legs and a diamond abdomen with a gold core.</desc>
+
+  <!-- 1. Rounded-square emblem container -->
+  <rect x="32" y="32" width="960" height="960" rx="216"
+        fill="#141824"
+        stroke="#364261"
+        stroke-width="24"/>
+
+  <!-- 2. Single clean golden vertical silk drop-thread -->
+  <line x1="512" y1="44" x2="512" y2="262"
+        stroke="#f0b965"
+        stroke-width="32"
+        stroke-linecap="round"/>
+
+  <!-- 3. Eight bold, symmetric geometric spider legs with wide negative space -->
+  <g fill="none"
+     stroke="#8b9cff"
+     stroke-width="50"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+    <!-- Pair 1: Front legs reaching upward -->
+    <path d="M 456 322 L 328 188 L 228 140"/>
+    <path d="M 568 322 L 696 188 L 796 140"/>
+
+    <!-- Pair 2: Upper-middle legs reaching wide -->
+    <path d="M 442 356 L 268 292 L 144 292"/>
+    <path d="M 582 356 L 756 292 L 880 292"/>
+
+    <!-- Pair 3: Lower-middle legs sweeping outward -->
+    <path d="M 442 392 L 260 456 L 144 544"/>
+    <path d="M 582 392 L 764 456 L 880 544"/>
+
+    <!-- Pair 4: Rear legs framing the diamond abdomen cleanly -->
+    <path d="M 460 416 L 284 588 L 216 804"/>
+    <path d="M 564 416 L 740 588 L 808 804"/>
+  </g>
+
+  <!-- 4. Minimalist circular cephalothorax (thorax/head hub) -->
+  <circle cx="512" cy="364" r="70" fill="#8b9cff"/>
+
+  <!-- 5. Bold geometric diamond abdomen with high-contrast golden diamond core -->
+  <polygon points="512,468 648,644 512,848 376,644" fill="#8b9cff"/>
+  <polygon points="512,538 594,644 512,758 430,644" fill="#141824"/>
+  <polygon points="512,576 564,644 512,716 460,644" fill="#f0b965"/>
+</svg>

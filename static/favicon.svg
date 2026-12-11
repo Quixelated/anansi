@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  anansi browser favicon (US-10.2 / T-10.2.1)
+  - Micro-size-tuned 1024x1024 vector mark optimized for 16x16, 32x32, and
+    48x48 browser tab and taskbar rendering.
+  - Uses pure SVG presentation attributes (zero inline style="", scripts, or
+    external assets) for strict local Content-Security-Policy compliance.
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1024 1024"
+     width="1024"
+     height="1024"
+     shape-rendering="geometricPrecision"
+     role="img"
+     aria-label="anansi icon">
+  <!-- High-contrast dark obsidian-slate rounded tile -->
+  <rect x="16" y="16" width="992" height="992" rx="224"
+        fill="#121622"
+        stroke="#43527a"
+        stroke-width="32"/>
+
+  <!-- Bold golden vertical silk drop-thread -->
+  <line x1="512" y1="32" x2="512" y2="254"
+        stroke="#f3c16e"
+        stroke-width="48"
+        stroke-linecap="round"/>
+
+  <!-- Eight bold geometric legs tuned for 16px legibility -->
+  <g fill="none"
+     stroke="#96a6ff"
+     stroke-width="66"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+    <path d="M 452 320 L 320 182 L 212 132"/>
+    <path d="M 572 320 L 704 182 L 812 132"/>
+    <path d="M 436 358 L 258 294 L 128 294"/>
+    <path d="M 588 358 L 766 294 L 896 294"/>
+    <path d="M 436 396 L 252 464 L 128 556"/>
+    <path d="M 588 396 L 772 464 L 896 556"/>
+    <path d="M 456 422 L 276 598 L 204 824"/>
+    <path d="M 568 422 L 748 598 L 820 824"/>
+  </g>
+
+  <!-- Minimalist thorax hub -->
+  <circle cx="512" cy="364" r="82" fill="#96a6ff"/>
+
+  <!-- Diamond abdomen with high-contrast gold diamond core -->
+  <polygon points="512,468 666,652 512,874 358,652" fill="#96a6ff"/>
+  <polygon points="512,542 604,652 512,774 420,652" fill="#121622"/>
+  <polygon points="512,576 576,652 512,734 448,652" fill="#f3c16e"/>
+</svg>
